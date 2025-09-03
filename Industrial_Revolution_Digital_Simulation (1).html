@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Industrial Revolution Simulation (AP Human Geography 7.1)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --muted:#334155; --text:#e5e7eb; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; --info:#60a5fa;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px;}
+  h1{font-size:28px;margin:0 0 8px}
+  h2{font-size:22px;margin:24px 0 8px}
+  h3{font-size:18px;margin:12px 0 8px}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:16px;flex:1;min-width:300px;box-shadow:0 10px 20px rgba(0,0,0,.25)}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #1f2937;background:#0b1220;margin:2px 6px 2px 0;font-size:12px}
+  .btn{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:10px;padding:8px 12px;cursor:pointer}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:#16a34a;color:#052e1a}
+  .btn.warn{background:var(--warn);color:#1f1300;border-color:#b45309}
+  .btn.danger{background:var(--danger);color:white;border-color:#b91c1c}
+  .btn.info{background:var(--info);color:#04121f;border-color:#2563eb}
+  .grid{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:8px}
+  .small{font-size:12px;color:#cbd5e1}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{border:1px solid #272e3a;padding:8px;text-align:center}
+  th{background:#0b1220}
+  input[type="number"]{width:72px;background:#0b1220;color:#e5e7eb;border:1px solid #334155;border-radius:6px;padding:4px}
+  details{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:10px;margin:8px 0}
+  summary{cursor:pointer}
+  .foot{opacity:.7;font-size:12px;margin-top:12px}
+  .tag{font-weight:600}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏭 Industrial Revolution – Digital Simulation</h1>
+  <div class="small">AP Human Geography 7.1 • Enduring Understanding SPS‑7 • Learning Objective SPS‑7.A</div>
+
+  <div class="row">
+    <div class="card" style="flex:2">
+      <h2>How to Play (Student Directions)</h2>
+      <ol>
+        <li><b>Setup:</b> Each group is a country with starting resources, population, and money.</li>
+        <li><b>Convert:</b> If you own a <span class="tag">Factory</span>, you may move Peasants → Factory Workers.</li>
+        <li><b>Buy Tech:</b> Spend money & required resources to buy technologies. Techs are permanent upgrades.</li>
+        <li><b>Produce (Start Round):</b> Each Worker produces money based on your tech level. Railroads boost sales.</li>
+        <li><b>Trade:</b> Use the Trade tool to swap resources/money between countries.</li>
+        <li><b>Score:</b> Open the Scoreboard to compare points and analyze uneven development.</li>
+      </ol>
+      <details>
+        <summary><b>Production Rules</b></summary>
+        <ul>
+          <li>Worker base output with <i>Factory</i>: <b>2 money</b>/round.</li>
+          <li>+ Spinning Jenny: +1 per Worker (total 3).</li>
+          <li>+ Steam Engine: +1 per Worker (total 4). If both SJ + SE: total <b>5 money</b> per Worker.</li>
+          <li>Mechanized Farming: +2 Peasants immediately; +1 money each round.</li>
+          <li>Markets: +2 money each round.</li>
+          <li>Railroads: x1.5 to this round's money (after all additions), rounded down.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><b>Buying Technology (Costs & Requirements)</b></summary>
+        <ul>
+          <li><b>Factories</b> — Cost: 2 Coal + 2 Money</li>
+          <li><b>Spinning Jenny</b> — Cost: 1 Cotton + 1 Money</li>
+          <li><b>Steam Engine</b> — Cost: 2 Coal + 1 Iron + 1 Money</li>
+          <li><b>Railroads</b> — Cost: 2 Iron + 2 Money</li>
+          <li><b>Mechanized Farming</b> — Cost: 1 Iron + 1 Farmland + 1 Money</li>
+        </ul>
+        <div class="small">Resources are not consumed; they are prerequisites you must possess.</div>
+      </details>
+      <details>
+        <summary><b>Roles (How They Work)</b></summary>
+        <ul>
+          <li><b>Peasants</b>: rural labor; can convert to Factory Workers if you have a Factory.</li>
+          <li><b>Factory Workers</b>: operate industry; produce money each round using rules above (1 Worker = 1 slot).</li>
+          <li><b>Elites</b>: investors; no per-round effect but count in scoring.</li>
+          <li><b>Middle Class</b>: emerges automatically when you own Railroads <i>or</i> Markets (set in the panel).</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Global Controls</h2>
+      <div class="row">
+        <button class="btn primary" onclick="startRound()">▶ Start Round</button>
+        <button class="btn info" onclick="showScore()">📊 Scoreboard</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" onclick="saveState()">💾 Save</button>
+        <button class="btn" onclick="loadState()">📤 Load</button>
+        <button class="btn warn" onclick="resetAll()">♻ Reset</button>
+      </div>
+      <div class="foot mono" id="roundInfo">Rounds played: 0</div>
+    </div>
+  </div>
+
+  <h2>Countries</h2>
+  <div id="countries" class="row"></div>
+
+  <h2>Trade</h2>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>From: <select id="tradeFrom"></select></label>
+      </div>
+      <div>
+        <label>To: <select id="tradeTo"></select></label>
+      </div>
+      <div>
+        <label>Resource:
+          <select id="tradeResource">
+            <option>Money</option>
+            <option>Coal</option>
+            <option>Iron</option>
+            <option>Cotton</option>
+            <option>Farmland</option>
+            <option>Markets</option>
+          </select>
+        </label>
+      </div>
+      <div>
+        <label>Amount: <input type="number" id="tradeAmount" value="1" min="1"/></label>
+      </div>
+      <button class="btn" onclick="doTrade()">🔁 Execute Trade</button>
+    </div>
+    <div class="small">Use trade to simulate access to raw materials & new markets (SPS‑7.A.3).</div>
+  </div>
+
+  <div id="scoreboard" class="card" style="display:none">
+    <h2>📊 Scoreboard</h2>
+    <div class="small">Point System: Coal 2, Iron 2, Cotton 1, Farmland 1, Markets 3; Techs: SJ 4, SE 6, Rail 8, Factory 10, Mech Farm 7; Roles: Peasant 0, Worker 2, Elite 6, Middle 5; Money 1:1.</div>
+    <table id="scoreTable">
+      <thead>
+        <tr>
+          <th>Country</th><th>Resources</th><th>Tech</th><th>Roles</th><th>Money</th><th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const STARTERS = [
+  {name:"Britain", resources:{Coal:3, Iron:2, Cotton:2, Farmland:0, Markets:0}, money:5, roles:{Peasant:6, Worker:0, Elite:2, Middle:0}},
+  {name:"France", resources:{Coal:2, Iron:1, Cotton:3, Farmland:0, Markets:0}, money:4, roles:{Peasant:5, Worker:0, Elite:3, Middle:0}},
+  {name:"Germany", resources:{Coal:3, Iron:3, Cotton:1, Farmland:0, Markets:0}, money:3, roles:{Peasant:5, Worker:0, Elite:2, Middle:0}},
+  {name:"Belgium", resources:{Coal:2, Iron:2, Cotton:2, Farmland:0, Markets:0}, money:3, roles:{Peasant:4, Worker:0, Elite:2, Middle:0}},
+  {name:"Russia", resources:{Coal:1, Iron:3, Cotton:0, Farmland:0, Markets:0}, money:2, roles:{Peasant:7, Worker:0, Elite:3, Middle:0}},
+  {name:"Italy", resources:{Coal:1, Iron:1, Cotton:3, Farmland:0, Markets:0}, money:2, roles:{Peasant:5, Worker:0, Elite:2, Middle:0}},
+];
+
+const STATE = {
+  countries: [],
+  round: 0
+};
+
+const TECHS = {
+  Factory: {cost:{Coal:2, Money:2}, desc:"Enables Workers; base 2 money/Worker."},
+  SpinningJenny: {cost:{Cotton:1, Money:1}, desc:"+1 money/Worker."},
+  SteamEngine: {cost:{Coal:2, Iron:1, Money:1}, desc:"+1 money/Worker."},
+  Railroads: {cost:{Iron:2, Money:2}, desc:"x1.5 money this round."},
+  MechFarm: {cost:{Iron:1, Farmland:1, Money:1}, desc:"+2 Peasants now; +1 money/round."},
+};
+
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+
+function init(){
+  STATE.countries = STARTERS.map(s => ({
+    name:s.name,
+    resources:deepCopy(s.resources),
+    money:s.money,
+    roles:deepCopy(s.roles),
+    tech:{Factory:false, SpinningJenny:false, SteamEngine:false, Railroads:false, MechFarm:false},
+  }));
+  STATE.round = 0;
+  renderCountries();
+  populateTradeSelectors();
+  updateRoundInfo();
+  document.getElementById('scoreboard').style.display='none';
+}
+function resetAll(){ init(); }
+
+function populateTradeSelectors(){
+  const from = document.getElementById('tradeFrom');
+  const to = document.getElementById('tradeTo');
+  from.innerHTML=""; to.innerHTML="";
+  STATE.countries.forEach((c,i)=>{
+    const o1=document.createElement('option'); o1.value=i; o1.textContent=c.name; from.appendChild(o1);
+    const o2=document.createElement('option'); o2.value=i; o2.textContent=c.name; to.appendChild(o2);
+  });
+  to.selectedIndex = 1;
+}
+
+function countryCard(c, idx){
+  // tech labels
+  const techs = [];
+  if(c.tech.Factory) techs.push("Factory");
+  if(c.tech.SpinningJenny) techs.push("Spinning Jenny");
+  if(c.tech.SteamEngine) techs.push("Steam Engine");
+  if(c.tech.Railroads) techs.push("Railroads");
+  if(c.tech.MechFarm) techs.push("Mechanized Farming");
+  const techHTML = techs.length? techs.map(t=>`<span class="pill">${t}</span>`).join("") : `<span class="small">None</span>`;
+
+  return `
+    <div class="card">
+      <h3>${c.name}</h3>
+      <div class="grid">
+        <div><div class="small">Coal</div><div class="pill">${c.resources.Coal}</div></div>
+        <div><div class="small">Iron</div><div class="pill">${c.resources.Iron}</div></div>
+        <div><div class="small">Cotton</div><div class="pill">${c.resources.Cotton}</div></div>
+        <div><div class="small">Farmland</div><div class="pill">${c.resources.Farmland}</div></div>
+        <div><div class="small">Markets</div><div class="pill">${c.resources.Markets}</div></div>
+      </div>
+      <div style="margin-top:8px">💰 Money: <b>${c.money}</b></div>
+      <div class="grid" style="margin-top:8px">
+        <div><div class="small">Peasants</div><div class="pill">${c.roles.Peasant}</div></div>
+        <div><div class="small">Workers</div><div class="pill">${c.roles.Worker}</div></div>
+        <div><div class="small">Elites</div><div class="pill">${c.roles.Elite}</div></div>
+        <div><div class="small">Middle</div><div class="pill">${c.roles.Middle}</div></div>
+      </div>
+      <div style="margin-top:8px"><div class="small">Tech:</div>${techHTML}</div>
+
+      <div style="margin-top:10px" class="row">
+        <button class="btn" onclick="convert(${idx})" ${!c.tech.Factory || c.roles.Peasant<=0 ? "disabled":""}>↔ Convert Peasant → Worker</button>
+        <button class="btn" onclick="toggleMiddle(${idx})">Toggle Middle Class</button>
+      </div>
+
+      <details style="margin-top:8px">
+        <summary><b>Buy Technology</b></summary>
+        ${buyTechButtons(idx)}
+      </details>
+
+      <details style="margin-top:8px">
+        <summary><b>Adjust (for teacher)</b></summary>
+        <div class="row">
+          ${adjustField(idx, 'money')}
+          ${adjustRes(idx,'Coal')}
+          ${adjustRes(idx,'Iron')}
+          ${adjustRes(idx,'Cotton')}
+          ${adjustRes(idx,'Farmland')}
+          ${adjustRes(idx,'Markets')}
+          ${adjustRole(idx,'Peasant')}
+          ${adjustRole(idx,'Worker')}
+          ${adjustRole(idx,'Elite')}
+          ${adjustRole(idx,'Middle')}
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function adjustField(i, field){
+  return `<div><div class="small">Money</div>
+  <input type="number" id="m_${i}" value="0"/><button class="btn" onclick="addMoney(${i})">+/-</button></div>`;
+}
+function addMoney(i){
+  const val = parseInt(document.getElementById('m_'+i).value||0);
+  STATE.countries[i].money = Math.max(0, STATE.countries[i].money + val);
+  renderCountries();
+}
+function adjustRes(i, key){
+  return `<div><div class="small">${key}</div>
+  <input type="number" id="r_${i}_${key}" value="0"/><button class="btn" onclick="addRes(${i},'${key}')">+/-</button></div>`;
+}
+function addRes(i,key){
+  const id = 'r_'+i+'_'+key;
+  const val = parseInt(document.getElementById(id).value||0);
+  STATE.countries[i].resources[key] = Math.max(0, STATE.countries[i].resources[key] + val);
+  renderCountries();
+}
+function adjustRole(i, key){
+  return `<div><div class="small">${key}</div>
+  <input type="number" id="p_${i}_${key}" value="0"/><button class="btn" onclick="addRole(${i},'${key}')">+/-</button></div>`;
+}
+function addRole(i,key){
+  const id = 'p_'+i+'_'+key;
+  const val = parseInt(document.getElementById(id).value||0);
+  STATE.countries[i].roles[key] = Math.max(0, STATE.countries[i].roles[key] + val);
+  renderCountries();
+}
+
+function buyTechButtons(i){
+  const c = STATE.countries[i];
+  function canBuy(t){
+    const cost = TECHS[t].cost;
+    // check resources
+    for (const k in cost){
+      if(k==='Money'){
+        if(c.money < cost[k]) return false;
+      }else{
+        if((c.resources[k]||0) < cost[k]) return false;
+      }
+    }
+    return !c.tech[t];
+  }
+  function btn(t, label){
+    return `<button class="btn" onclick="buyTech(${i},'${t}')" ${canBuy(t)?'':'disabled'}>${label}</button>`;
+  }
+  return `
+    <div class="row" style="margin-top:6px">
+      ${btn('Factory','Buy Factory (2 Coal + $2)')}
+      ${btn('SpinningJenny','Buy Spinning Jenny (1 Cotton + $1)')}
+      ${btn('SteamEngine','Buy Steam Engine (2 Coal + 1 Iron + $1)')}
+      ${btn('Railroads','Buy Railroads (2 Iron + $2)')}
+      ${btn('MechFarm','Buy Mechanized Farming (1 Iron + 1 Farmland + $1)')}
+    </div>
+    <div class="small" style="margin-top:6px">${Object.keys(TECHS).map(t=>`<div>• <b>${tLabel(t)}</b>: ${TECHS[t].desc}</div>`).join('')}</div>
+  `;
+}
+function tLabel(t){
+  return {Factory:"Factory", SpinningJenny:"Spinning Jenny", SteamEngine:"Steam Engine", Railroads:"Railroads", MechFarm:"Mechanized Farming"}[t] || t;
+}
+
+function buyTech(i, t){
+  const c = STATE.countries[i];
+  const cost = TECHS[t].cost;
+  // deduct money
+  c.money -= (cost.Money||0);
+  // nothing consumes resources, but you must have them. (Keep for simplicity.)
+  c.tech[t] = true;
+  if(t==='MechFarm'){
+    c.roles.Peasant += 2; // immediate pop boost
+  }
+  renderCountries();
+}
+
+function convert(i){
+  const c = STATE.countries[i];
+  if(!c.tech.Factory || c.roles.Peasant<=0) return;
+  c.roles.Peasant -= 1;
+  c.roles.Worker += 1;
+  renderCountries();
+}
+
+function toggleMiddle(i){
+  const c = STATE.countries[i];
+  // middle class emerges if Railroads or Markets. Toggle for flexibility.
+  if(c.roles.Middle>0){ c.roles.Middle -= 1; }
+  else { c.roles.Middle += 1; }
+  renderCountries();
+}
+
+function startRound(){
+  let log = [];
+  STATE.round += 1;
+  STATE.countries.forEach(c=>{
+    let gain = 0;
+    // per-worker production if factory
+    if(c.tech.Factory && c.roles.Worker>0){
+      let per = 2;
+      if(c.tech.SpinningJenny) per += 1;
+      if(c.tech.SteamEngine) per += 1;
+      gain += per * c.roles.Worker;
+    }
+    // passive incomes
+    if(c.resources.Markets>0) gain += 2 * c.resources.Markets;
+    if(c.tech.MechFarm) gain += 1;
+    // railroads multiplier
+    if(c.tech.Railroads){
+      gain = Math.floor(gain * 1.5);
+    }
+    c.money += gain;
+    // auto-middle emergence if meets condition
+    if((c.tech.Railroads || c.resources.Markets>0) && c.roles.Middle===0){
+      c.roles.Middle = 1;
+    }
+    log.push(`${c.name}: +$${gain}`);
+  });
+  updateRoundInfo("Round "+STATE.round+" — " + log.join(" • "));
+  renderCountries();
+  showScore(false);
+}
+
+function updateRoundInfo(extra){
+  const el = document.getElementById('roundInfo');
+  el.textContent = "Rounds played: " + STATE.round + (extra?(" | "+extra):"");
+}
+
+function doTrade(){
+  const i = parseInt(document.getElementById('tradeFrom').value);
+  const j = parseInt(document.getElementById('tradeTo').value);
+  const res = document.getElementById('tradeResource').value;
+  const amt = parseInt(document.getElementById('tradeAmount').value||0);
+  if(i===j || amt<=0) return;
+  const A = STATE.countries[i], B = STATE.countries[j];
+  if(res==='Money'){
+    if(A.money < amt) return alert("Not enough money to trade.");
+    A.money -= amt; B.money += amt;
+  } else {
+    if((A.resources[res]||0) < amt) return alert("Not enough resource to trade.");
+    A.resources[res] -= amt; B.resources[res] = (B.resources[res]||0) + amt;
+  }
+  renderCountries();
+}
+
+function renderCountries(){
+  const host = document.getElementById('countries');
+  host.innerHTML = STATE.countries.map(countryCard).join("");
+}
+
+function points(c){
+  // resources
+  const rp = 2*c.resources.Coal + 2*c.resources.Iron + 1*c.resources.Cotton + 1*c.resources.Farmland + 3*c.resources.Markets;
+  // techs
+  const tp = (c.tech.SpinningJenny?4:0) + (c.tech.SteamEngine?6:0) + (c.tech.Railroads?8:0) + (c.tech.Factory?10:0) + (c.tech.MechFarm?7:0);
+  // roles
+  const ppl = 0*c.roles.Peasant + 2*c.roles.Worker + 6*c.roles.Elite + 5*c.roles.Middle;
+  // money
+  const mp = c.money;
+  return {resources:rp, tech:tp, roles:ppl, money:mp, total: rp+tp+ppl+mp};
+}
+
+function showScore(toggle=true){
+  const sb = document.getElementById('scoreboard');
+  if(toggle) sb.style.display = (sb.style.display==='none'?'block':'none');
+  const tbody = document.querySelector('#scoreTable tbody');
+  tbody.innerHTML = "";
+  const rows = STATE.countries.map(c=>{
+    const p = points(c);
+    return `<tr><td>${c.name}</td><td>${p.resources}</td><td>${p.tech}</td><td>${p.roles}</td><td>${p.money}</td><td><b>${p.total}</b></td></tr>`;
+  }).join("");
+  tbody.innerHTML = rows;
+}
+
+function saveState(){
+  const blob = new Blob([JSON.stringify(STATE)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'industrial_state.json';
+  a.click();
+}
+function loadState(){
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange = ()=>{
+    const file = inp.files[0];
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const obj = JSON.parse(reader.result);
+      // basic validation
+      if(obj && Array.isArray(obj.countries)){
+        STATE.countries = obj.countries;
+        STATE.round = obj.round||0;
+        renderCountries(); populateTradeSelectors(); updateRoundInfo();
+      } else alert("Invalid save file.");
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+// boot
+init();
+</script>
+</body>
+</html>
